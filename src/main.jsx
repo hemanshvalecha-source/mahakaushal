@@ -35,13 +35,16 @@ const PROFILES = [
   { id: 'sunita', name: 'Sunita Patel', role: 'Home Maker & Tailor', loc: 'Vijay Nagar', wallet: 940, trust: 97, badge: 'Mohalla Verified' },
   { id: 'royal', name: 'Royal Orchid Catering', role: 'Event Partner', loc: 'Civil Lines', wallet: 3200, trust: 96, badge: 'Zero-Waste Certified' }
 ];
-const LOCALITIES = ['All Jabalpur', 'Ranjhi', 'Civil Lines', 'Garha', 'Vijay Nagar', 'Sadar'];
+const LOCALITIES = ['All Jabalpur', 'O.F. Khamaria', 'Ranjhi', 'Civil Lines', 'Garha', 'Vijay Nagar', 'Sadar'];
+const WARDS = [...LOCALITIES.slice(1), 'Bhedaghat'];
 
 const ITEMS = [
   { id: 'i1', title: '65% Finished Teakwood Study Desk', loc: 'Ranjhi', price: 850, pct: 65, art: 'desk', seller: 'Vikas S.' },
   { id: 'i2', title: '14 Unused Kajaria Floor Tiles', loc: 'Vijay Nagar', price: 600, pct: 90, art: 'tiles', seller: 'Meena K.' },
   { id: 'i3', title: 'Unassembled IIITDM Robotics Kit', loc: 'Dumna Road', price: 950, pct: 20, art: 'robot', seller: 'Student Club' },
-  { id: 'i4', title: 'Unfinished Bhedaghat Marble Lamp Base', loc: 'Garha', price: 450, pct: 55, art: 'lamp', seller: 'Ramesh N.' }
+  { id: 'i4', title: 'Unfinished Bhedaghat Marble Lamp Base', loc: 'Garha', price: 450, pct: 55, art: 'lamp', seller: 'Ramesh N.' },
+  { id: 'i5', title: 'Half-Built Sheesham Bookshelf', loc: 'O.F. Khamaria', price: 700, pct: 70, art: 'desk', seller: 'Suresh Y.' },
+  { id: 'i6', title: '3 Unused Havells Ceiling Fan Kits', loc: 'Sadar', price: 1100, pct: 85, art: 'robot', seller: 'Ali Traders' }
 ];
 const TECHS = [
   { id: 't1', name: 'Rajesh Vishwakarma', trade: 'Electrician', loc: 'Sadar', trust: 99, jobs: 142, phone: '+91 98XXX 41021', rates: [['Visit', 99], ['Fan Repair', 149], ['Switchboard', 199]], live: true },
@@ -49,6 +52,8 @@ const TECHS = [
   { id: 't3', name: 'Deepak Sahu', trade: 'AC Tech', loc: 'Civil Lines', trust: 95, jobs: 210, phone: '+91 99XXX 77012', rates: [['Visit', 149], ['Gas Refill', 1499], ['Service', 499]], live: false },
   { id: 't4', name: 'Mohan Rajak', trade: 'Carpenter', loc: 'Ranjhi', trust: 97, jobs: 64, phone: '+91 96XXX 10984', rates: [['Visit', 99], ['Hinge Fix', 149], ['Polish /sqft', 35]], live: true },
   { id: 't5', name: 'Salim Ansari', trade: 'Bike Mechanic', loc: 'Vijay Nagar', trust: 94, jobs: 301, phone: '+91 95XXX 66120', rates: [['Puncture', 60], ['General Service', 349], ['Chain Set', 599]], live: true },
+  { id: 't7', name: 'Vinod Kushwaha', trade: 'Plumber', loc: 'O.F. Khamaria', trust: 97, jobs: 121, phone: '+91 93XXX 55210', rates: [['Visit', 99], ['Tap Fix', 119], ['Tank Clean', 399]], live: true },
+  { id: 't8', name: 'Ravi Thakur', trade: 'Electrician', loc: 'O.F. Khamaria', trust: 96, jobs: 98, phone: '+91 92XXX 44871', rates: [['Visit', 99], ['Fan Repair', 139], ['Inverter Check', 249]], live: true },
   { id: 't6', name: 'Anil Patel', trade: 'Electrician', loc: 'Ranjhi', trust: 93, jobs: 57, phone: '+91 94XXX 31877', rates: [['Visit', 99], ['MCB Change', 179], ['Fan Repair', 149]], live: false }
 ];
 const BOUNTIES = [
@@ -86,6 +91,14 @@ const DESTS = [
 ];
 const BIOCNG = { name: 'Gaushala / JMC Bio-CNG Unit', ll: [23.1900, 79.9650], km: 4.2 };
 
+const mrp = (p) => Math.round(p / 0.4 / 10) * 10;
+const drishti = (title = '', pct = 50) => {
+  const t = title.toLowerCase();
+  const [cat, base] = /desk|table|shelf|almirah|chair|bed|wood/.test(t) ? ['Furniture', 2400] : /tile|marble|stone|granite/.test(t) ? ['Building material', 1500]
+    : /kit|robot|arduino|laptop|fan|electr/.test(t) ? ['Electronics kit', 2400] : /lamp|craft|art/.test(t) ? ['Craft / decor', 1200] : ['General goods', 1800];
+  const m = Math.round(base * (0.6 + pct / 100) / 10) * 10;
+  return { cat, mrp: m, price: Math.round(m * 0.4 / 10) * 10 };
+};
 const otp = () => String(Math.floor(1000 + Math.random() * 9000));
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const nowT = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -99,10 +112,11 @@ const SEED = () => ({
     { t: '09:12', icon: 'food', text: '42 meals rescued Civil Lines → Jabalpur Junction' },
     { t: '08:55', icon: 'box', text: 'Teakwood desk reserved with Pickup OTP in Ranjhi' }
   ],
-  stats: { meals: 1284, scrapKg: 3920, jobs: 612, items: 148 },
+  stats: { meals: 142, scrapKg: 340, jobs: 612, items: 148, saved: 48200 },
+  chat: [], mem: { viewed: [], reserved: [], scrap: null },
   rescue: null
 });
-const KEY = 'mahakaushal.state.v1';
+const KEY = 'mahakaushal.state.v2';
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? { ...SEED(), ...s } : SEED(); } catch { return SEED(); } };
 
 const Ctx = createContext(null);
@@ -144,18 +158,55 @@ const WsHeader = ({ icon: I, title, sub, tone, children }) => (
   </div>
 );
 
-/* ---------------- Product SVG illustrations ---------------- */
-function Art({ kind }) {
-  const c = { desk: '#B45309', tiles: '#64748B', robot: '#2563EB', lamp: '#94A3B8', custom: '#EA580C' }[kind] || '#EA580C';
+/* ---------------- Product SVG illustrations (multi-layer, no external images) ---------------- */
+const GRID = (id, c) => (
+  <defs>
+    <pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke={c} strokeWidth=".4" opacity=".35" /></pattern>
+    <linearGradient id={id + 'g'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor={c} stopOpacity=".12" /></linearGradient>
+  </defs>
+);
+function Art({ kind, small }) {
+  const pal = { desk: '#B45309', tiles: '#475569', robot: '#2563EB', lamp: '#64748B', custom: '#EA580C', crate: '#0D9488',
+    Electrician: '#EA580C', Plumber: '#2563EB', 'AC Tech': '#0891B2', Carpenter: '#B45309', 'Bike Mechanic': '#475569',
+    Tailoring: '#DB2777', Achaar: '#CA8A04', Torans: '#EA580C', 'Stone Art': '#64748B' };
+  const c = pal[kind] || '#EA580C'; const id = 'a' + String(kind).replace(/\W/g, '');
+  const S = { stroke: c, strokeWidth: 2, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round' };
+  const body = {
+    desk: <g {...S}><path d="M40 50l60-16 60 16-60 16z" fill="#FDE68A" /><path d="M40 50v8l60 16 60-16v-8" /><path d="M48 60v34M100 74v34M152 60v34" /><path d="M112 70l32-8v22l-32 8z" strokeDasharray="4 3" fill="#FEF3C7" /><path d="M20 104h40M20 100v8M60 100v8" strokeWidth="1" /><text x="22" y="97" fontSize="7" fill={c} stroke="none">1200 mm</text></g>,
+    tiles: <g>{[0, 1, 2, 3, 4].map(i => [0, 1, 2].map(j => <rect key={i + '' + j} x={38 + i * 25 + j * 6} y={28 + j * 25} width="22" height="22" rx="2" fill={(i + j) % 2 ? '#E2E8F0' : '#F8FAFC'} stroke={c} strokeWidth="1.5" />))}<path d="M40 104h130" stroke={c} strokeWidth="1" strokeDasharray="3 3" /></g>,
+    robot: <g {...S}><rect x="55" y="28" width="90" height="62" rx="6" fill="#DBEAFE" /><rect x="70" y="40" width="30" height="20" rx="2" fill="#1E3A8A" stroke="none" /><path d="M70 75h60M110 40v20M120 40v20M130 40v20M85 60v15M100 60h30" strokeWidth="1.5" />{[0, 1, 2, 3, 4, 5].map(i => <circle key={i} cx={62 + i * 15} cy="34" r="2" fill={c} stroke="none" />)}<circle cx="138" cy="82" r="4" fill="#F97316" stroke="none" /><path d="M40 100h120" strokeWidth="1" /></g>,
+    lamp: <g {...S}><ellipse cx="100" cy="98" rx="40" ry="8" fill="#F1F5F9" /><path d="M76 98l8-46h32l8 46" fill="#fff" /><path d="M84 52c4 10 28 10 32 0" /><path d="M86 70c8 6 20 6 28 0M82 84c10 6 26 6 36 0" strokeWidth="1" strokeDasharray="2 3" /><path d="M100 52V22" strokeDasharray="4 4" /><circle cx="100" cy="20" r="3" /></g>,
+    crate: <g {...S}><path d="M50 50l50-18 50 18-50 18z" fill="#CCFBF1" /><path d="M50 50v40l50 18 50-18V50M100 68v40" fill="#F0FDFA" /><rect x="88" y="78" width="24" height="12" rx="2" fill="#0D9488" stroke="none" /><text x="91" y="87" fontSize="7" fill="#fff" stroke="none">SEAL</text><path d="M62 62v26M138 62v26" strokeWidth="1" /></g>,
+    custom: <g {...S}><rect x="65" y="30" width="70" height="60" rx="8" fill="#FFF7ED" /><path d="M85 60h30M100 45v30" /></g>,
+    Electrician: <g {...S}><rect x="70" y="26" width="60" height="70" rx="8" fill="#FFF7ED" /><path d="M104 38l-14 24h16l-12 24" strokeWidth="3" /><circle cx="78" cy="34" r="2" fill={c} /><circle cx="122" cy="34" r="2" fill={c} /></g>,
+    Plumber: <g {...S}><path d="M40 50h60a14 14 0 0 1 14 14v30" strokeWidth="8" stroke="#BFDBFE" /><path d="M40 50h60a14 14 0 0 1 14 14v30" /><rect x="104" y="92" width="20" height="8" rx="2" fill="#DBEAFE" /><path d="M114 104q-4 8 0 10q4-2 0-10" fill="#93C5FD" /><circle cx="70" cy="50" r="8" fill="#fff" /></g>,
+    'AC Tech': <g {...S}><rect x="45" y="34" width="110" height="36" rx="6" fill="#ECFEFF" /><path d="M55 60h90M60 82q10 6 0 14M100 82q10 6 0 14M140 82q10 6 0 14" /><circle cx="140" cy="45" r="2" fill="#10B981" stroke="none" /></g>,
+    Carpenter: <g {...S}><path d="M40 90l70-50 12 12-70 50z" fill="#FEF3C7" /><path d="M120 30l20 20-8 8-20-20z" fill="#fff" /><path d="M60 80l4 4M72 72l4 4M84 64l4 4" strokeWidth="1" /><path d="M40 104h120" strokeWidth="1" strokeDasharray="3 3" /></g>,
+    'Bike Mechanic': <g {...S}><circle cx="65" cy="80" r="20" fill="#F1F5F9" /><circle cx="135" cy="80" r="20" fill="#F1F5F9" /><path d="M65 80l25-30h30l15 30M90 50l20 30h-45" /><circle cx="65" cy="80" r="3" fill={c} /><circle cx="135" cy="80" r="3" fill={c} /></g>,
+    Tailoring: <g {...S}><path d="M60 30l20-6 20 10 20-10 20 6 10 26-16 6v44H66V62l-16-6z" fill="#FCE7F3" /><path d="M100 34v72" strokeDasharray="3 3" /><path d="M140 96l20-20" /><circle cx="162" cy="74" r="3" /></g>,
+    Achaar: <g {...S}><rect x="70" y="40" width="60" height="62" rx="12" fill="#FEF9C3" /><rect x="74" y="28" width="52" height="14" rx="4" fill="#fff" /><rect x="82" y="60" width="36" height="22" rx="3" fill="#fff" /><path d="M88 71h24" /><circle cx="84" cy="94" r="3" fill="#F97316" stroke="none" /><circle cx="114" cy="92" r="3" fill="#16A34A" stroke="none" /></g>,
+    Torans: <g {...S}><path d="M30 36h140" strokeWidth="3" />{[0, 1, 2, 3, 4, 5, 6].map(i => <g key={i}><path d={`M${40 + i * 20} 36v${14 + (i % 2) * 10}`} /><path d={`M${34 + i * 20} ${50 + (i % 2) * 10}l6 14 6-14z`} fill={i % 2 ? '#FDBA74' : '#86EFAC'} /></g>)}</g>,
+    'Stone Art': <g {...S}><path d="M70 100h60l-6-14H76z" fill="#F1F5F9" /><path d="M84 86c-6-22 4-46 16-56 12 10 22 34 16 56z" fill="#fff" /><path d="M92 60c5 4 11 4 16 0M95 72c3 2 7 2 10 0" strokeWidth="1" /><circle cx="100" cy="46" r="4" /></g>
+  }[kind] || null;
   return (
-    <svg viewBox="0 0 200 120" className="art" aria-hidden>
-      <rect width="200" height="120" fill="#F1F5F9" />
-      {kind === 'desk' && <g stroke={c} strokeWidth="3" fill="none"><rect x="40" y="40" width="120" height="14" rx="2" fill="#FDE68A" /><path d="M50 54v40M150 54v40" /><rect x="110" y="54" width="34" height="26" strokeDasharray="5 4" /></g>}
-      {kind === 'tiles' && <g fill="#E2E8F0" stroke={c} strokeWidth="2">{[0, 1, 2, 3].map(i => [0, 1].map(j => <rect key={i + '-' + j} x={45 + i * 28} y={32 + j * 28} width="24" height="24" rx="2" />))}</g>}
-      {kind === 'robot' && <g stroke={c} strokeWidth="3" fill="none"><rect x="72" y="30" width="56" height="40" rx="6" fill="#DBEAFE" /><circle cx="88" cy="50" r="5" /><circle cx="112" cy="50" r="5" /><path d="M100 30V18M80 70v20M120 70v20M60 90h80" /></g>}
-      {kind === 'lamp' && <g stroke={c} strokeWidth="3" fill="#F8FAFC"><path d="M80 95h40l-6-40h-28z" /><ellipse cx="100" cy="95" rx="28" ry="6" /><path d="M100 55V30" strokeDasharray="4 4" /></g>}
-      {kind === 'custom' && <g stroke={c} strokeWidth="3" fill="none"><rect x="70" y="35" width="60" height="50" rx="6" /><path d="M85 60h30M100 45v30" /></g>}
+    <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" className={'art' + (small ? ' sm' : '')} aria-hidden>
+      {GRID(id, c)}
+      <rect width="200" height="120" fill={`url(#${id}g)`} /><rect width="200" height="120" fill={`url(#${id})`} />
+      {body}
     </svg>
+  );
+}
+
+/* Drishti AI scan: 1.5 s laser sweep over an uploaded photo, then an estimate */
+function DrishtiScan({ img, onDone }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => { setDone(false); const t = setTimeout(() => { setDone(true); onDone?.(); }, 1500); return () => clearTimeout(t); }, [img]);
+  return (
+    <div className="scan-wrap">
+      <img src={img} alt="Uploaded preview" />
+      {!done && <><div className="laser" /><div className="scan-tag"><Sparkles size={13} strokeWidth={1.5} /> Drishti AI scanning…</div></>}
+      {done && <div className="scan-tag ok"><CheckCircle2 size={13} strokeWidth={1.5} /> Scan complete</div>}
+    </div>
   );
 }
 
@@ -213,16 +264,38 @@ const NavBtn = ({ n, route, go, label }) => {
   return <button className={'nav' + (route === n.id ? ' on' : '')} onClick={() => go(n.id)} title={label}><I size={18} strokeWidth={1.5} /><span className="lbl">{label}</span></button>;
 };
 
-function Topbar({ route }) {
-  const { t, user, setLogin, reset } = useApp();
+function Topbar({ route, go }) {
+  const { s, set, t, user, wallet, setLogin, reset } = useApp();
   const cur = NAV.find(n => n.id === route);
+  const [q, setQ] = useState(''); const [open, setOpen] = useState(false);
+  const idx = useMemo(() => [
+    ...s.items.map(i => ({ ws: 'goods', label: i.title, sub: `${i.loc} • ${inr(i.price)}` })),
+    ...TECHS.map(x => ({ ws: 'services', label: x.name, sub: `${x.trade} • ${x.loc}` })),
+    ...s.bounties.map(b => ({ ws: 'bounty', label: b.title, sub: `Bounty • Max ${inr(b.max)}` })),
+    ...MAKERS.map(m => ({ ws: 'makers', label: m.item, sub: `${m.name} • ${inr(m.price)}` })),
+    ...SCRAP.map(x => ({ ws: 'scrap', label: x.name, sub: `${inr(x.rate)} / ${x.unit}` })),
+    ...PRESETS.map(p => ({ ws: 'raahi', label: p.name, sub: `${p.qty} plates • ${p.host}` })),
+    ...NAV.map(n => ({ ws: n.id, label: T.en[n.k], sub: 'Workspace' }))
+  ], [s.items, s.bounties]);
+  const res = q.trim() ? idx.filter(r => (r.label + ' ' + r.sub).toLowerCase().includes(q.toLowerCase())).slice(0, 8) : [];
   return (
     <header className="top">
       <div className="crumb"><span className="muted">Jabalpur OS</span><span className="muted">/</span><b>{t[cur.k]}</b></div>
+      <div className="search">
+        <Search size={15} strokeWidth={1.5} className="muted" />
+        <input value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="Search goods, workers, makers, scrap…" />
+        {open && res.length > 0 && <div className="search-r">
+          {res.map((r, i) => { const n = NAV.find(x => x.id === r.ws); const I = n.icon; return (
+            <button key={i} onMouseDown={() => { go(r.ws); setQ(''); }}><I size={15} strokeWidth={1.5} /><span className="grow"><b>{r.label}</b><span className="muted small"> {r.sub}</span></span><span className="muted small">{t[n.k]}</span></button>); })}
+        </div>}
+        {open && q.trim() && !res.length && <div className="search-r"><p className="muted small" style={{ padding: 12 }}>No matches for "{q}"</p></div>}
+      </div>
       <div className="top-r">
-        <span className="live"><span className="dot" /> Live</span>
-        <button className="btn ghost sm" onClick={reset}><RotateCcw size={15} strokeWidth={1.5} /> {t.reset}</button>
-        <button className="btn dark sm" onClick={() => setLogin(true)}><UserRound size={15} strokeWidth={1.5} /> {user.name.split(' ')[0]} <Pill tone="teal">{user.trust}%</Pill></button>
+        <div className="ward"><MapPin size={14} strokeWidth={1.5} /><select value={s.locality} onChange={e => set({ locality: e.target.value })} aria-label="Jabalpur ward">{LOCALITIES.map(l => <option key={l}>{l}</option>)}</select></div>
+        <button className="btn ghost sm" onClick={() => set({ lang: s.lang === 'en' ? 'hi' : 'en' })}><Languages size={15} strokeWidth={1.5} /> {s.lang === 'en' ? 'EN' : 'हिंदी'}</button>
+        <span className="escrow num" title="Escrow wallet"><ShieldCheck size={14} strokeWidth={1.5} /> Escrow {inr(wallet)}</span>
+        <button className="icon-btn" onClick={reset} title={t.reset} aria-label={t.reset}><RotateCcw size={16} strokeWidth={1.5} /></button>
+        <button className="btn dark sm" onClick={() => setLogin(true)}><UserRound size={15} strokeWidth={1.5} /> Switch Role <Pill tone="teal">{user.trust}%</Pill></button>
       </div>
     </header>
   );
@@ -271,46 +344,69 @@ function LoginModal() {
 }
 
 /* ---------------- Screen 0: Home ---------------- */
+const HERO = {
+  aarav: { h: 'Buy local, fix more, waste less.', p: 'Half-finished goods at up to 60% off, fixed-rate workers and scrap that pays straight into your wallet.', cta: [['goods', 'Browse Unfinished Goods'], ['scrap', 'Sell Scrap for Credit'], ['services', 'Hire a Local Worker']] },
+  rajesh: { h: 'New repair bounties are waiting near Sadar.', p: 'Quote a fixed price, keep 100% of it. Arrival OTP protects every visit.', cta: [['bounty', 'Open Repair Bounties'], ['services', 'My Rate Card']] },
+  sunita: { h: 'Your tailoring orders, zero commission.', p: 'Showcase pico/fall, blouses and torans to Vijay Nagar and beyond. Customers pay you directly.', cta: [['makers', 'Open Home Makers'], ['goods', 'List Unused Material']] },
+  royal: { h: 'Tonight\'s surplus can feed a shelter.', p: 'Seal a batch, pick a shelter route and earn a Zero-Waste Certificate after OTP handover.', cta: [['raahi', 'Start Food Rescue'], ['scrap', 'Sell Event Scrap']] }
+};
+const LEADER = [
+  { w: 'O.F. Khamaria', score: 92, kg: 1240, meals: 410 }, { w: 'Civil Lines', score: 88, kg: 980, meals: 620 },
+  { w: 'Ranjhi', score: 85, kg: 1105, meals: 280 }, { w: 'Vijay Nagar', score: 81, kg: 860, meals: 245 },
+  { w: 'Garha', score: 77, kg: 790, meals: 310 }, { w: 'Sadar', score: 72, kg: 640, meals: 190 }
+];
 function Home({ go }) {
-  const { s, set, t } = useApp();
+  const { s, set, t, user } = useApp();
+  const H = HERO[user.id];
+  const kpis = [
+    ['Saved by citizens', inr(s.stats.saved), Wallet, 'org'], ['Worker commission', '0%', BadgePercent, 'teal'],
+    ['Waste diverted', s.stats.scrapKg.toLocaleString('en-IN') + ' kg', Recycle, 'teal'], ['Meals rescued', s.stats.meals.toLocaleString('en-IN'), Soup, 'blue']
+  ];
   const cards = [
-    { id: 'goods', icon: PackageOpen, n: s.items.length, unit: 'listings', d: 'Resell half-finished furniture, tiles and kits.', tone: 'org' },
-    { id: 'services', icon: Wrench, n: TECHS.filter(x => x.live).length, unit: 'workers live', d: 'Fixed rate cards, direct call, 0% commission.', tone: 'blue' },
+    { id: 'goods', icon: PackageOpen, n: s.items.length, unit: 'listings', d: 'Resell half-finished furniture, tiles and kits at up to 60% off.', tone: 'org', art: 'desk', cls: 'big' },
+    { id: 'services', icon: Wrench, n: TECHS.filter(x => x.live).length, unit: 'workers live', d: 'Fixed rate cards, direct call, 0% commission.', tone: 'blue', art: 'Electrician', cls: 'tall' },
     { id: 'bounty', icon: Hammer, n: s.bounties.filter(b => b.status === 'open').length, unit: 'open bounties', d: 'Post a broken item, accept a fixed bid.', tone: 'org' },
     { id: 'makers', icon: Scissors, n: MAKERS.length, unit: 'home makers', d: 'Tailoring, achaar, torans, stone art.', tone: 'teal' },
     { id: 'scrap', icon: Recycle, n: s.stats.scrapKg, unit: 'kg diverted', d: 'Daily mandi rates, +10% wallet bonus.', tone: 'teal' },
-    { id: 'raahi', icon: Soup, n: s.stats.meals, unit: 'meals rescued', d: 'Midnight food rescue with shelter OTP.', tone: 'blue' }
+    { id: 'raahi', icon: Soup, n: s.stats.meals, unit: 'meals rescued', d: 'Midnight food rescue with shelter OTP and Bio-CNG reroute.', tone: 'blue', art: 'crate', cls: 'wide' }
   ];
   return (
     <div className="page">
       <section className="hero">
         <div className="hero-txt">
-          <Pill tone="org"><CircleDot size={12} strokeWidth={2} /> Jabalpur pilot • Circular economy</Pill>
-          <h1>{t.hero}</h1>
-          <p>{t.heroSub}</p>
-          <div className="loc-row">{LOCALITIES.map(l => <button key={l} className={'chip' + (s.locality === l ? ' on' : '')} onClick={() => set({ locality: l })}><MapPin size={13} strokeWidth={1.5} /> {l}</button>)}</div>
-          <div className="cta">
-            <button className="btn primary" onClick={() => go('scrap')}>Sell Scrap for Credit <ArrowRight size={16} strokeWidth={1.5} /></button>
-            <button className="btn ghost" onClick={() => go('services')}>Hire a Local Worker</button>
-            <button className="btn ghost" onClick={() => go('raahi')}>Rescue Surplus Food</button>
-          </div>
+          <Pill tone="org"><CircleDot size={12} strokeWidth={2} /> {t.hero}</Pill>
+          <span className="hero-role">{user.name} • {user.role} • {s.locality === 'All Jabalpur' ? user.loc : s.locality}</span>
+          <h1>{H.h}</h1>
+          <p>{H.p}</p>
+          <div className="cta">{H.cta.map(([id, l], i) => <button key={id} className={'btn ' + (i ? 'ghost' : 'primary')} onClick={() => go(id)}>{l} {!i && <ArrowRight size={16} strokeWidth={1.5} />}</button>)}</div>
         </div>
-        <div className="hero-stats">
-          {[['Meals rescued', s.stats.meals], ['Scrap diverted (kg)', s.stats.scrapKg], ['Direct jobs', s.stats.jobs], ['Goods recirculated', s.stats.items]].map(([k, v]) => (
-            <div key={k} className="stat"><span className="muted small">{k}</span><b className="num">{v.toLocaleString('en-IN')}</b></div>
-          ))}
-        </div>
+        <svg className="hero-art" viewBox="0 0 300 220" aria-hidden>
+          <defs><radialGradient id="hg"><stop offset="0" stopColor="#EA580C" stopOpacity=".5" /><stop offset="1" stopColor="#EA580C" stopOpacity="0" /></radialGradient></defs>
+          <circle cx="150" cy="110" r="105" fill="url(#hg)" />
+          {[40, 70, 100].map(r => <circle key={r} cx="150" cy="110" r={r} fill="none" stroke="#334155" strokeDasharray="3 5" />)}
+          {[[0, '#EA580C'], [60, '#0D9488'], [120, '#2563EB'], [180, '#EA580C'], [240, '#0D9488'], [300, '#2563EB']].map(([d, c], i) => {
+            const x = 150 + 100 * Math.cos(d * Math.PI / 180), y = 110 + 100 * Math.sin(d * Math.PI / 180);
+            return <g key={i}><line x1="150" y1="110" x2={x} y2={y} stroke="#334155" /><circle cx={x} cy={y} r="9" fill="#0F172A" stroke={c} strokeWidth="2" /><circle cx={x} cy={y} r="3" fill={c} className="orbit-dot" style={{ animationDelay: i * .3 + 's' }} /></g>;
+          })}
+          <circle cx="150" cy="110" r="22" fill="#EA580C" /><path d="M140 118l6-12 4 7 3-5 7 10z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+        </svg>
       </section>
+      <div className="kpis">
+        {kpis.map(([k, v, I, tone], i) => (
+          <div key={k} className="kpi" style={{ animationDelay: i * .06 + 's' }}><div className={'ws-ic sm ' + tone}><I size={18} strokeWidth={1.5} /></div><div><span className="muted small">{k}</span><b className="num">{v}</b></div></div>
+        ))}
+      </div>
+      <span className="muted small kpi-note">KPI and leaderboard figures are sample demo data.</span>
       <div className="how card">
         <b>How it works</b>
-        <ol><li><span>1</span>Pick a profile (top right) or stay as Aarav.</li><li><span>2</span>Open any workspace and complete one action.</li><li><span>3</span>Every action issues a 4-digit OTP pass and updates your wallet.</li><li><span>4</span>Press "Simulate City Pulse" to watch the city live.</li></ol>
+        <ol><li><span>1</span>Pick a role with "Switch Role" or stay as Aarav.</li><li><span>2</span>Choose your ward and open any workspace.</li><li><span>3</span>Every action issues a 4-digit OTP pass and updates your wallet.</li><li><span>4</span>Ask Sahayak AI (bottom right) anything.</li></ol>
       </div>
       <div className="bento">
         {cards.map((c, i) => {
           const I = c.icon; const k = NAV.find(n => n.id === c.id);
           return (
-            <button key={c.id} className={'bento-c card hov b' + i} onClick={() => go(c.id)}>
-              <svg className="b-accent" viewBox="0 0 120 120" aria-hidden><circle cx="100" cy="20" r="60" /><circle cx="100" cy="20" r="36" /></svg>
+            <button key={c.id} className={'bento-c card hov ' + (c.cls || '')} style={{ animationDelay: i * .06 + 's' }} onClick={() => go(c.id)}>
+              {c.art && <div className="b-art"><Art kind={c.art} /></div>}
               <div className={'ws-ic ' + c.tone}><I size={20} strokeWidth={1.5} /></div>
               <span className="muted small">Workspace {k.n}</span>
               <h3>{t[k.k]}</h3>
@@ -320,11 +416,24 @@ function Home({ go }) {
           );
         })}
       </div>
-      <div className="card">
-        <div className="card-h"><h3><span className="dot" /> {t.stream}</h3><span className="muted small">{s.locality}</span></div>
-        <ul className="stream">
-          {s.activity.slice(0, 8).map((a, i) => <li key={a.t + a.text + i} className="fade-in"><span className="num muted">{a.t}</span><span>{a.text}</span></li>)}
-        </ul>
+      <div className="split">
+        <div className="card">
+          <div className="card-h"><h3><Star size={16} strokeWidth={1.5} /> Jabalpur Ward Circular Leaderboard</h3><span className="muted small">Sample scores</span></div>
+          {LEADER.map((l, i) => (
+            <button key={l.w} className={'lead' + (s.locality === l.w ? ' on' : '')} onClick={() => set({ locality: l.w })}>
+              <span className="rank num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="grow"><b>{l.w}</b><span className="bar"><i style={{ width: l.score + '%', animationDelay: i * .08 + 's' }} /></span></span>
+              <span className="num small muted">{l.kg} kg • {l.meals} meals</span>
+              <b className="num score">{l.score}</b>
+            </button>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-h"><h3><span className="dot" /> {t.stream}</h3><span className="muted small">{s.locality}</span></div>
+          <ul className="stream">
+            {s.activity.slice(0, 8).map((a, i) => <li key={a.t + a.text + i} className="fade-in"><span className="num muted">{a.t}</span><span>{a.text}</span></li>)}
+          </ul>
+        </div>
       </div>
     </div>
   );
@@ -333,20 +442,23 @@ function Home({ go }) {
 /* ---------------- 1. Unfinished Goods ---------------- */
 function Goods() {
   const { s, set, wallet, spend, toast, log, user } = useApp();
-  const [drawer, setDrawer] = useState(false); const [buy, setBuy] = useState(null); const [pass, setPass] = useState(null); const [pay, setPay] = useState('wallet');
+  const { showPass, remember } = useApp();
+  const [drawer, setDrawer] = useState(false); const [buy, setBuy] = useState(null); const [pay, setPay] = useState('wallet'); const [est, setEst] = useState(null);
   const [f, setF] = useState({ title: '', pct: 50, price: '', loc: 'Ranjhi', img: '' });
   const list = s.items.filter(i => s.locality === 'All Jabalpur' || i.loc.startsWith(s.locality));
-  const onImg = (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => setF(x => ({ ...x, img: r.result })); r.readAsDataURL(file); };
+  const onImg = (e) => { const file = e.target.files?.[0]; if (!file) return; setEst(null); const r = new FileReader(); r.onload = () => setF(x => ({ ...x, img: r.result })); r.readAsDataURL(file); };
+  const estimate = () => setEst(drishti(f.title, f.pct));
   const add = () => {
     if (!f.title || !f.price) return toast('Add a title and price', 'err');
     const it = { id: 'u' + Date.now(), title: f.title, loc: f.loc, price: +f.price, pct: f.pct, art: 'custom', img: f.img, seller: user.name };
-    set({ items: [it, ...s.items] }); setDrawer(false); setF({ title: '', pct: 50, price: '', loc: 'Ranjhi', img: '' });
+    set({ items: [it, ...s.items] }); setDrawer(false); setEst(null); setF({ title: '', pct: 50, price: '', loc: 'Ranjhi', img: '' });
     toast('Listing published'); log('box', `New listing: ${it.title} — ${it.loc} (${inr(it.price)})`);
   };
   const confirm = () => {
     if (pay === 'wallet' && !spend(buy.price)) return toast('Not enough wallet credits. Choose Cash.', 'err');
-    const code = otp(); setPass({ code, item: buy });
-    set({ items: s.items.map(i => i.id === buy.id ? { ...i, reserved: code } : i), stats: { ...s.stats, items: s.stats.items + 1 } });
+    const code = otp(); remember('reserved', buy.title);
+    showPass({ title: 'Pickup Pass', code, label: 'Pickup OTP', sub: `${buy.title} • ${buy.loc}`, rows: [['Item', buy.title], ['Seller', buy.seller], ['Paid via', pay === 'wallet' ? 'Escrow Wallet (released at OTP handover)' : 'Cash on pickup'], ['Amount', inr(buy.price)], ['You saved', inr(mrp(buy.price) - buy.price)]], note: 'Share this OTP with the seller only at handover. Escrow releases the payment after the OTP matches.' });
+    set({ items: s.items.map(i => i.id === buy.id ? { ...i, reserved: code } : i), stats: { ...s.stats, items: s.stats.items + 1, saved: s.stats.saved + mrp(buy.price) - buy.price } });
     log('box', `${buy.title} reserved with Pickup OTP in ${buy.loc}`); setBuy(null);
   };
   return (
@@ -362,9 +474,10 @@ function Goods() {
               <div className="between"><Pill tone="blue">{i.pct}% complete</Pill><span className="muted small"><MapPin size={12} strokeWidth={1.5} /> {i.loc}</span></div>
               <h4>{i.title}</h4>
               <div className="bar"><i style={{ width: i.pct + '%' }} /></div>
-              <div className="between"><b className="price num">{inr(i.price)}</b><span className="muted small">by {i.seller}</span></div>
+              <div className="between"><span><b className="price num">{inr(i.price)}</b> <s className="muted small num">{inr(mrp(i.price))}</s></span><Pill tone="teal">60% off</Pill></div>
+              <span className="muted small">by {i.seller}</span>
               {i.reserved ? <div className="reserved"><CheckCircle2 size={16} strokeWidth={1.5} /> Reserved • OTP <b className="num">{i.reserved}</b></div>
-                : <button className="btn primary full" onClick={() => setBuy(i)}>Buy / Reserve with Pickup OTP</button>}
+                : <button className="btn primary full" onClick={() => { setBuy(i); remember('viewed', i.title); }}>Buy / Reserve with Pickup OTP</button>}
             </div>
           </div>
         ))}
@@ -373,8 +486,13 @@ function Goods() {
       {drawer && <Drawer title="List Unfinished Item" onClose={() => setDrawer(false)}>
         <label>Item title</label><input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="e.g. Half-built bookshelf" />
         <label>Photo</label>
-        <label className="upload">{f.img ? <img src={f.img} alt="preview" /> : <><Upload size={20} strokeWidth={1.5} /><span>Upload image</span></>}<input type="file" accept="image/*" hidden onChange={onImg} /></label>
-        <label>Completion: <b className="num">{f.pct}%</b></label><input type="range" min="10" max="90" step="5" value={f.pct} onChange={e => setF({ ...f, pct: +e.target.value })} />
+        {f.img ? <DrishtiScan img={f.img} onDone={estimate} /> : <label className="upload"><Upload size={20} strokeWidth={1.5} /><span>Upload image</span><input type="file" accept="image/*" hidden onChange={onImg} /></label>}
+        {f.img && <label className="link-btn">Change photo<input type="file" accept="image/*" hidden onChange={onImg} /></label>}
+        {!f.img && <button className="btn ghost sm mt" onClick={estimate}><Sparkles size={14} strokeWidth={1.5} /> Run Drishti AI estimate without photo</button>}
+        {est && <div className="est"><div className="between"><b><Sparkles size={14} strokeWidth={1.5} /> Drishti AI estimate</b><span className="muted small">{est.cat}</span></div>
+          <div className="between small"><span>Est. new price</span><span className="num">{inr(est.mrp)}</span></div><div className="between small"><span>Suggested local price (60% off, {f.pct}% done)</span><b className="num">{inr(est.price)}</b></div>
+          <button className="btn ghost sm" onClick={() => setF(x => ({ ...x, price: String(est.price) }))}>Apply suggested price</button><span className="muted small">Rule-based demo estimate from title and completion.</span></div>}
+        <label>Completion: <b className="num">{f.pct}%</b></label><input type="range" min="10" max="90" step="5" value={f.pct} onChange={e => { setF({ ...f, pct: +e.target.value }); if (est) setEst(drishti(f.title, +e.target.value)); }} />
         <label>Asking price (₹)</label><input inputMode="numeric" className="num" value={f.price} onChange={e => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} placeholder="500" />
         <label>Locality</label><select value={f.loc} onChange={e => setF({ ...f, loc: e.target.value })}>{LOCALITIES.slice(1).map(l => <option key={l}>{l}</option>)}</select>
         <button className="btn primary full mt" onClick={add}>Publish Listing</button>
@@ -388,10 +506,6 @@ function Goods() {
         <div className="between total"><span>Total</span><b className="num">{inr(buy.price)}</b></div>
         <button className="btn primary full" onClick={confirm}>Confirm & Generate Pickup Pass</button>
       </Modal>}
-      {pass && <Modal title="Pickup Pass Ready" onClose={() => setPass(null)}>
-        <OtpPass code={pass.code} label="Pickup OTP" sub={`${pass.item.title} • ${pass.item.loc}`} />
-        <p className="muted small mt">Share this OTP with the seller only at handover.</p>
-      </Modal>}
     </div>
   );
 }
@@ -399,10 +513,11 @@ function Goods() {
 /* ---------------- 2. Direct Services ---------------- */
 function Services() {
   const { s, toast, log, set } = useApp();
-  const [trade, setTrade] = useState('All'); const [call, setCall] = useState(null); const [book, setBook] = useState(null);
+  const { showPass, remember } = useApp();
+  const [trade, setTrade] = useState('All'); const [call, setCall] = useState(null);
   const trades = ['All', 'Electrician', 'Plumber', 'AC Tech', 'Carpenter', 'Bike Mechanic'];
   const list = TECHS.filter(x => (trade === 'All' || x.trade === trade) && (s.locality === 'All Jabalpur' || x.loc === s.locality));
-  const doBook = (x) => { const code = otp(); setBook({ x, code }); set({ stats: { ...s.stats, jobs: s.stats.jobs + 1 } }); log('wrench', `${x.name} booked (${x.trade}) in ${x.loc}`); toast('Arrival OTP generated'); };
+  const doBook = (x) => { const code = otp(); remember('reserved', `${x.trade} visit by ${x.name}`); showPass({ title: 'Arrival OTP', code, label: 'Give this to the technician on arrival', sub: `${x.name} • ${x.trade} • ${x.loc}`, rows: [...x.rates.map(([k, v]) => [k, inr(v)]), ['Platform commission', '₹0'], ['Phone', x.phone]], note: 'Pay the technician directly after the job. Rates are fixed; no extra charges without your OK.' }); set({ stats: { ...s.stats, jobs: s.stats.jobs + 1 } }); log('wrench', `${x.name} booked (${x.trade}) in ${x.loc}`); toast('Arrival OTP generated'); };
   return (
     <div className="page">
       <WsHeader icon={Wrench} tone="blue" title="Direct Local Services" sub="Verified Jabalpur technicians with published rate cards. You pay the worker, not an app.">
@@ -416,6 +531,7 @@ function Services() {
       <div className="grid g3">
         {list.map(x => (
           <div key={x.id} className="card hov tech">
+            <Art kind={x.trade} small />
             <div className="between">
               <div className="row"><div className="av lg">{x.name.split(' ').map(a => a[0]).join('')}</div><div><b>{x.name}</b><div className="muted small">{x.trade} • {x.loc}</div></div></div>
               <span className={'avail' + (x.live ? ' on' : '')}><span className="dot" />{x.live ? 'Available' : 'Busy'}</span>
@@ -435,9 +551,6 @@ function Services() {
           <p className="phone num">{call.phone}</p><p className="muted small">Number masked in demo. No commission is added to the rate card.</p>
           <a className="btn primary full" href="tel:+910000000000"><Phone size={16} strokeWidth={1.5} /> Call Now</a></div>
       </Modal>}
-      {book && <Modal title="Arrival OTP" onClose={() => setBook(null)}>
-        <OtpPass code={book.code} label="Give this to the technician on arrival" sub={`${book.x.name} • Visit ${inr(book.x.rates[0][1])}`} />
-      </Modal>}
     </div>
   );
 }
@@ -446,11 +559,11 @@ function Services() {
 function Bounty() {
   const { s, set, toast, log } = useApp();
   const [post, setPost] = useState(false); const [view, setView] = useState(null); const [f, setF] = useState({ title: '', desc: '', max: '', img: '', loc: 'Ranjhi' });
-  const onImg = (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => setF(x => ({ ...x, img: r.result })); r.readAsDataURL(file); };
+  const onImg = (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => setF(x => ({ ...x, img: r.result, scanned: false })); r.readAsDataURL(file); };
   const add = () => {
     if (!f.title || !f.max) return toast('Add a title and budget', 'err');
     const max = +f.max;
-    const b = { id: 'b' + Date.now(), ...f, max, status: 'open', quotes: [
+    const { scanned, ...rest } = f; const b = { id: 'b' + Date.now(), ...rest, max, status: 'open', quotes: [
       { by: 'Rajesh Vishwakarma', amt: Math.round(max * 0.72), eta: 'Today 7 PM', trust: 99 },
       { by: 'Mohan Rajak', amt: Math.round(max * 0.86), eta: 'Tomorrow 10 AM', trust: 97 },
       { by: 'Anil Patel', amt: Math.round(max * 0.8), eta: 'Tomorrow 1 PM', trust: 93 }] };
@@ -482,7 +595,8 @@ function Bounty() {
       {post && <Modal title="Post Repair Bounty" onClose={() => setPost(false)}>
         <label>What needs fixing?</label><input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="e.g. Ceiling fan wobbling" />
         <label>Problem description</label><textarea rows="3" value={f.desc} onChange={e => setF({ ...f, desc: e.target.value })} />
-        <label>Photo</label><label className="upload">{f.img ? <img src={f.img} alt="preview" /> : <><Upload size={20} strokeWidth={1.5} /><span>Upload image</span></>}<input type="file" accept="image/*" hidden onChange={onImg} /></label>
+        <label>Photo of the broken item</label>{f.img ? <><DrishtiScan img={f.img} onDone={() => setF(x => ({ ...x, scanned: true }))} />{f.scanned && <div className="est small"><b><Sparkles size={14} strokeWidth={1.5} /> Drishti AI</b> Photo attached. Suggested budget for this kind of repair: <b className="num">{inr(150)}–{inr(400)}</b> (rule-based demo range).</div>}</>
+          : <label className="upload"><Upload size={20} strokeWidth={1.5} /><span>Upload image</span><input type="file" accept="image/*" hidden onChange={onImg} /></label>}
         <div className="row2"><div><label>Max budget (₹)</label><input className="num" inputMode="numeric" value={f.max} onChange={e => setF({ ...f, max: e.target.value.replace(/\D/g, '') })} /></div>
           <div><label>Locality</label><select value={f.loc} onChange={e => setF({ ...f, loc: e.target.value })}>{LOCALITIES.slice(1).map(l => <option key={l}>{l}</option>)}</select></div></div>
         <button className="btn primary full mt" onClick={add}>Post Bounty</button>
@@ -503,11 +617,12 @@ function Bounty() {
 /* ---------------- 4. Home Makers ---------------- */
 function Makers() {
   const { s, spend, toast, log, wallet } = useApp();
-  const [cat, setCat] = useState('Tailoring'); const [order, setOrder] = useState(null); const [done, setDone] = useState(null);
+  const { showPass, remember } = useApp();
+  const [cat, setCat] = useState('Tailoring'); const [order, setOrder] = useState(null);
   const list = MAKERS.filter(m => m.cat === cat);
   const place = () => {
     if (!spend(order.price)) return toast('Not enough wallet credits', 'err');
-    setDone({ ...order, code: otp() }); log('user', `Direct order: ${order.item} from ${order.name}`); setOrder(null);
+    remember('reserved', `${order.item} from ${order.name}`); showPass({ title: 'Order Confirmed', code: otp(), label: 'Delivery OTP', sub: `${order.item} • ${order.name}`, rows: [['Maker', `${order.name}, ${order.loc}`], ['Ready in', order.tat], ['Paid from wallet', inr(order.price)], ['Platform fee', '₹0']], note: '100% of the payment goes to the maker.' }); log('user', `Direct order: ${order.item} from ${order.name}`); setOrder(null);
   };
   return (
     <div className="page">
@@ -518,6 +633,7 @@ function Makers() {
       <div className="grid g3">
         {list.map(m => (
           <div key={m.id} className="card hov">
+            <Art kind={m.cat} small />
             <div className="row"><div className="av lg teal-bg">{m.name.split(' ').map(a => a[0]).slice(0, 2).join('')}</div><div><b>{m.name}</b><div className="muted small">{m.loc} • Trust <span className="num">{m.trust}%</span></div></div></div>
             <h4 className="mt">{m.item}</h4>
             <div className="between"><b className="price num">{inr(m.price)}</b><span className="muted small"><Clock size={13} strokeWidth={1.5} /> <span className="num">{m.tat}</span></span></div>
@@ -531,7 +647,6 @@ function Makers() {
         <p className="muted small">100% goes to the maker. 0% platform fee.</p>
         <button className="btn primary full" onClick={place}>Confirm Order</button>
       </Modal>}
-      {done && <Modal title="Order Confirmed" onClose={() => setDone(null)}><OtpPass code={done.code} label="Delivery OTP" sub={`${done.item} • ${done.name}`} /></Modal>}
     </div>
   );
 }
@@ -539,14 +654,16 @@ function Makers() {
 /* ---------------- 5. Scrap-to-Credit ---------------- */
 function Scrap() {
   const { s, set, earn, log, toast } = useApp();
+  const { showPass, remember } = useApp();
   const [q, setQ] = useState({ news: 0, iron: 0, copper: 0, ewaste: 0 }); const [done, setDone] = useState(null);
+  useEffect(() => { const parts = SCRAP.filter(x => q[x.id]).map(x => `${q[x.id]} ${x.unit} ${x.name}`); if (parts.length) remember('scrap', { what: parts.join(', '), total: Math.round(SCRAP.reduce((a, x) => a + x.rate * q[x.id], 0) * 1.1) }); }, [q]);
   const base = SCRAP.reduce((a, x) => a + x.rate * q[x.id], 0); const bonus = Math.round(base * 0.1); const total = base + bonus;
   const step = (id, d, unit) => setQ(v => ({ ...v, [id]: Math.max(0, +(v[id] + d * (unit === 'kg' && id === 'copper' ? 0.5 : 1)).toFixed(1)) }));
   const book = () => {
     if (!total) return toast('Add some weight first', 'err');
     const code = otp(); earn(total); const kg = q.news + q.iron + q.copper;
     set({ stats: { ...s.stats, scrapKg: Math.round(s.stats.scrapKg + kg) } });
-    setDone({ code, total }); setQ({ news: 0, iron: 0, copper: 0, ewaste: 0 }); log('scrap', `Doorstep scrap pickup booked: ${inr(total)} credited`);
+    setDone({ code, total }); showPass({ title: 'Doorstep Pickup Booked', code, label: 'Doorstep Collector OTP', sub: `${inr(Math.round(total))} added to wallet`, rows: [...SCRAP.filter(x => q[x.id]).map(x => [`${x.name} (${q[x.id]} ${x.unit})`, inr(Math.round(x.rate * q[x.id]))]), ['+10% wallet bonus', inr(bonus)], ['Credited', inr(Math.round(total))]], note: 'Give this OTP to the collector after weighing.' }); setQ({ news: 0, iron: 0, copper: 0, ewaste: 0 }); log('scrap', `Doorstep scrap pickup booked: ${inr(total)} credited`);
   };
   return (
     <div className="page">
@@ -638,7 +755,7 @@ function Raahi() {
           </div>
           {r && <div className={'card rescue' + (bio ? ' bio' : '')}>
             <div className="between"><h3>2. Active batch</h3><Pill tone={bio ? 'teal' : 'blue'}>{r.seal}</Pill></div>
-            <p><b>{r.name}</b> <span className="muted">• {r.qty} plates • {r.host}</span></p>
+            <div className="row"><div style={{ width: 120 }}><Art kind="crate" small /></div><p><b>{r.name}</b> <span className="muted">• {r.qty} plates • {r.host}</span></p></div>
             <div className="timer"><Clock size={18} strokeWidth={1.5} /><span className="num">{fmt(leftSec)}</span><span className="muted small">safe-edibility left</span></div>
             {bio ? <div className="alert teal-a"><Leaf size={16} strokeWidth={1.5} /> Under 30 min: auto-converted to <b>Gaushala / JMC Bio-CNG Reroute</b></div>
               : <><label>Destination shelter</label><div className="dest">{DESTS.map(x => <button key={x.id} className={'chip' + (dest === x.id ? ' on' : '')} onClick={() => setDest(x.id)}>{x.name} <span className="num muted">{x.km} km</span></button>)}</div></>}
@@ -669,6 +786,94 @@ function Raahi() {
   );
 }
 
+/* ---------------- Mahakaushal Sahayak (rule-based assistant with localStorage memory) ---------------- */
+const WS_LABEL = { goods: 'Unfinished Goods', services: 'Direct Services', bounty: 'Kaarigar Bounty', makers: 'Home Makers', scrap: 'Scrap-to-Credit', raahi: 'RaahiBhoj Corridor', home: 'Home Overview' };
+const go$ = (ws) => ({ label: 'Open ' + WS_LABEL[ws], a: { type: 'go', ws } });
+function brain(text, { s, user, wallet }) {
+  const q = text.toLowerCase().trim();
+  const ward = s.locality === 'All Jabalpur' ? user.loc : s.locality;
+  const ctxLine = `Since you're in ${ward} with ${inr(wallet)} in your wallet`;
+  const inWard = (loc) => s.locality === 'All Jabalpur' || loc === s.locality || loc.startsWith(s.locality);
+  if (/best\s*-?\s*friend|bestfriend|bestie/.test(q)) return { text: 'Her best friend is Hemansh Valecha. A friendship that also helped shape Mahakaushal.io.' };
+  if (/founder|creator|co-?founder|who (built|made|created|founded|developed|designed|owns)|kisne bana|banaya kisne|made this|built this|created this/.test(q))
+    return { text: 'Mahakaushal.io was founded and created by Soumya Manya Tiwari. She built it as Jabalpur\'s hyperlocal circular and livelihood OS, so every rupee and every kilo stays inside the city.' };
+  const wardHit = WARDS.find(w => q.includes(w.toLowerCase()) || (w === 'O.F. Khamaria' && /khamaria|of khamaria/.test(q)));
+  if (wardHit && /set|switch|change|filter|show|move|ward|in /.test(q) && !/technician|electric|plumb|buy|deal/.test(q) && LOCALITIES.includes(wardHit))
+    return { text: `Done. Ward filter set to ${wardHit}. Workspaces now show listings and workers from ${wardHit} first.`, act: { type: 'ward', w: wardHit }, chips: [go$('services'), go$('goods')] };
+  const scrapRe = /(\d+(?:\.\d+)?)\s*(?:kg|kilo|units?|pcs|nos)?\s*(?:of\s+)?(newspaper|paper|akhbar|iron|loha|copper|tamba|laptops?|e-?waste)/g;
+  const parts = [...q.matchAll(scrapRe)];
+  if (parts.length) {
+    const map = { newspaper: 'news', paper: 'news', akhbar: 'news', iron: 'iron', loha: 'iron', copper: 'copper', tamba: 'copper', laptop: 'ewaste', laptops: 'ewaste', ewaste: 'ewaste', 'e-waste': 'ewaste' };
+    let base = 0; const lines = parts.map(m => { const r = SCRAP.find(x => x.id === map[m[2]]); const v = r.rate * +m[1]; base += v; return `${m[1]} ${r.unit} ${r.name} × ${inr(r.rate)} = ${inr(Math.round(v))}`; });
+    const bonus = Math.round(base * 0.1);
+    return { text: `${lines.join('\n')}\n+10% wallet bonus: ${inr(bonus)}\nYou would receive ${inr(Math.round(base + bonus))}, taking your wallet to ${inr(Math.round(wallet + base + bonus))}.`, chips: [go$('scrap')] };
+  }
+  if (/remember|what did i|my history|recent|reserved|viewed|last time|yaad/.test(q)) {
+    const m = s.mem; const out = [];
+    if (m.reserved?.length) out.push('Reserved / booked: ' + m.reserved.join('; '));
+    if (m.viewed?.length) out.push('Recently viewed: ' + m.viewed.join('; '));
+    if (m.scrap) out.push(`Last scrap calculation: ${m.scrap.what} (about ${inr(m.scrap.total)} with bonus)`);
+    return { text: out.length ? `Here is what I remember, ${user.name.split(' ')[0]}:\n${out.join('\n')}` : `Nothing saved yet. Reserve an item, book a worker or try the scrap calculator, and I will remember it across tabs and reloads.`, chips: [go$('goods'), go$('scrap')] };
+  }
+  if (/wallet|balance|credit|paisa|paise|kitna/.test(q)) return { text: `${user.name}, your Mahakaushal Escrow Wallet has ${inr(wallet)}. Selling scrap adds a +10% bonus; wallet purchases are released to sellers only after OTP handover.`, chips: [go$('scrap'), go$('goods')] };
+  const trade = [['electric', 'Electrician'], ['bijli', 'Electrician'], ['plumb', 'Plumber'], ['nal', 'Plumber'], [' ac', 'AC Tech'], ['ac ', 'AC Tech'], ['carpent', 'Carpenter'], ['furniture repair', 'Carpenter'], ['bike', 'Bike Mechanic'], ['mechanic', 'Bike Mechanic']].find(([k]) => (' ' + q + ' ').includes(k));
+  if (trade || /technician|worker|repair man|mistri|kaarigar near/.test(q)) {
+    const tr = trade?.[1]; const pool = TECHS.filter(x => !tr || x.trade === tr); const local = pool.filter(x => inWard(x.loc));
+    const best = (local.length ? local : pool).sort((a, b) => (b.live - a.live) || (b.trust - a.trust))[0];
+    return { text: `${ctxLine}, my pick is ${best.name} (${best.trade}, ${best.loc}). Trust ${best.trust}%, ${best.jobs} jobs, ${best.live ? 'available now' : 'busy right now'}. Rates: ${best.rates.map(([k, v]) => `${k} ${inr(v)}`).join(', ')}. 0% commission.${local.length ? '' : ` No ${tr || 'worker'} listed in ${s.locality} yet, so this is the nearest best match.`}`, chips: [go$('services')] };
+  }
+  if (/buy|deal|cheap|sasta|goods|unfinished|furniture|desk|tile|kit/.test(q)) {
+    const list = s.items.filter(i => !i.reserved && inWard(i.loc)).sort((a, b) => a.price - b.price); const pick = list[0] || s.items.filter(i => !i.reserved).sort((a, b) => a.price - b.price)[0];
+    if (!pick) return { text: 'Every listing is reserved right now. List something of your own in Unfinished Goods.', chips: [go$('goods')] };
+    return { text: `${ctxLine}, the best deal is "${pick.title}" in ${pick.loc} at ${inr(pick.price)} (new price about ${inr(mrp(pick.price))}). ${wallet >= pick.price ? 'You can pay it fully from your wallet.' : `You are ${inr(pick.price - wallet)} short in wallet, so choose Cash on Pickup.`}`, chips: [go$('goods')] };
+  }
+  if (/scrap|kabad|raddi|rate|e-?waste/.test(q)) return { text: `Today's sample mandi rates: ${SCRAP.map(x => `${x.name} ${inr(x.rate)}/${x.unit}`).join(', ')}. Plus a 10% bonus when paid into your wallet. Try asking "5 kg newspaper and 2 kg iron".${s.mem.scrap ? ` Last time you calculated ${s.mem.scrap.what}.` : ''}`, chips: [go$('scrap')] };
+  if (/food|meal|khana|rescue|raahi|shelter|catering|wedding/.test(q)) return { text: 'RaahiBhoj Corridor: pick a catering preset, set tonight\'s temperature, choose a shelter (NSCB Medical College, Jabalpur Junction or Ranjhi Shelter) and verify the handover with the shelter OTP. Under 30 minutes of safe window, the batch reroutes to Gaushala / JMC Bio-CNG automatically.', chips: [go$('raahi')] };
+  if (/bounty|broken|fix|repair|kharab/.test(q)) return { text: 'Post a photo of the broken item with your max budget in Kaarigar Bounty. Local kaarigars send fixed bids and you accept one in a click.', chips: [go$('bounty')] };
+  if (/tailor|stitch|silai|achaar|pickle|papad|toran|stone|maker|craft/.test(q)) return { text: 'Home Makers has tailors, achaar and papad makers, toran artists and Bhedaghat stone artisans. Zero commission, the maker sets the price.', chips: [go$('makers')] };
+  if (/^(hi|hello|hey|namaste|namaskar|hii+)\b/.test(q)) {
+    const last = s.mem.viewed?.[0] || s.mem.reserved?.[0];
+    return { text: `Namaste ${user.name.split(' ')[0]}. ${ctxLine}, I can find a technician, the best local deal, or calculate a scrap payout.${last ? ` Last time you looked at "${last}".` : ''}`, chips: [go$('services'), go$('goods'), go$('scrap')] };
+  }
+  if (/help|what can you|kya kar|guide|how/.test(q)) return { text: 'I can guide you across all 6 workspaces, recommend workers and deals in your ward, calculate scrap payouts, change your ward filter, and remember what you did. Tap a workspace:', chips: ['goods', 'services', 'bounty', 'makers', 'scrap', 'raahi'].map(go$) };
+  return { text: `I did not catch that. ${ctxLine}, try: "best electrician near me", "cheapest deal", "3 kg copper", "set ward to Garha" or "who founded Mahakaushal.io?"`, chips: [go$('services'), go$('scrap')] };
+}
+const SUGGEST = ['Who founded Mahakaushal.io?', 'Best electrician near me', 'Cheapest deal in my ward', '5 kg newspaper and 2 kg iron', 'What do you remember about me?', 'Set ward to O.F. Khamaria'];
+function Sahayak() {
+  const app = useApp(); const { s, set, go, user } = app;
+  const [open, setOpen] = useState(false); const [msg, setMsg] = useState(''); const [typing, setTyping] = useState(false); const end = useRef(null);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [s.chat.length, typing, open]);
+  const run = (a) => { if (a.type === 'go') { go(a.ws); } if (a.type === 'ward') set({ locality: a.w }); };
+  const send = (text) => {
+    const t = (text ?? msg).trim(); if (!t) return; setMsg('');
+    set(x => ({ chat: [...x.chat, { me: true, text: t }].slice(-40) })); setTyping(true);
+    setTimeout(() => { const r = brain(t, app); setTyping(false); if (r.act) run(r.act); set(x => ({ chat: [...x.chat, { text: r.text, chips: r.chips }].slice(-40) })); }, 550);
+  };
+  return <>
+    {!open && <button className="fab" onClick={() => setOpen(true)}><span className="fab-ic"><Sparkles size={18} strokeWidth={1.5} /></span><span><b>Sahayak AI</b><span className="small"><span className="dot" /> Online</span></span></button>}
+    {open && <div className="bot">
+      <div className="bot-h">
+        <div className="row"><span className="fab-ic"><Sparkles size={16} strokeWidth={1.5} /></span><div><b>Mahakaushal Sahayak</b><div className="small muted">{user.name} • {s.locality === 'All Jabalpur' ? user.loc : s.locality}</div></div></div>
+        <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close assistant"><X size={18} strokeWidth={1.5} /></button>
+      </div>
+      <div className="mem-bar"><span><Zap size={12} strokeWidth={1.5} /> Memory Active</span><button onClick={() => set({ chat: [], mem: { viewed: [], reserved: [], scrap: null } })}>Clear Chat</button></div>
+      <div className="bot-b">
+        {!s.chat.length && <div className="bot-empty"><p className="muted small">Ask about workers, deals, scrap payouts or the platform. I remember this chat across tabs and reloads.</p>{SUGGEST.map(x => <button key={x} className="chip" onClick={() => send(x)}>{x}</button>)}</div>}
+        {s.chat.map((m, i) => <div key={i} className={'bubble' + (m.me ? ' me' : '')}>
+          <div>{m.text.split('\n').map((l, j) => <p key={j}>{l}</p>)}</div>
+          {m.chips && <div className="bot-chips">{m.chips.map((c, j) => <button key={j} className="chip" onClick={() => run(c.a)}>{c.label} <ArrowRight size={12} strokeWidth={1.5} /></button>)}</div>}
+        </div>)}
+        {typing && <div className="bubble typing"><i /><i /><i /></div>}
+        <div ref={end} />
+      </div>
+      <form className="bot-in" onSubmit={e => { e.preventDefault(); send(); }}>
+        <input value={msg} onChange={e => setMsg(e.target.value)} placeholder="Ask Sahayak…" aria-label="Message Sahayak" />
+        <button className="btn primary sm" type="submit" aria-label="Send"><ArrowRight size={16} strokeWidth={1.5} /></button>
+      </form>
+    </div>}
+  </>;
+}
+
 /* ---------------- App ---------------- */
 const PAGES = { home: Home, goods: Goods, services: Services, bounty: Bounty, makers: Makers, scrap: Scrap, raahi: Raahi };
 const PULSE = [
@@ -681,7 +886,7 @@ const PULSE = [
 function App() {
   const [s, setS] = useState(load);
   const [route, setRoute] = useState(() => (location.hash.replace('#/', '') in PAGES ? location.hash.replace('#/', '') : 'home'));
-  const [login, setLogin] = useState(false); const [toasts, setToasts] = useState([]); const [pulse, setPulse] = useState(false);
+  const [login, setLogin] = useState(false); const [toasts, setToasts] = useState([]); const [pulse, setPulse] = useState(false); const [pass, showPass] = useState(null);
   const set = (p) => setS(x => ({ ...x, ...(typeof p === 'function' ? p(x) : p) }));
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(s)); }, [s]);
   useEffect(() => { const h = () => { const r = location.hash.replace('#/', ''); if (r in PAGES) setRoute(r); }; window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []);
@@ -692,29 +897,38 @@ function App() {
   const wallet = s.wallets[s.profile];
   const spend = (n) => { if (wallet < n) return false; setS(x => ({ ...x, wallets: { ...x.wallets, [x.profile]: x.wallets[x.profile] - n } })); toast(`${inr(n)} paid from wallet`); return true; };
   const earn = (n) => { setS(x => ({ ...x, wallets: { ...x.wallets, [x.profile]: x.wallets[x.profile] + Math.round(n) } })); toast(`${inr(Math.round(n))} credited to wallet`); };
+  const remember = (k, v) => setS(x => ({ ...x, mem: { ...x.mem, [k]: k === 'scrap' ? v : [v, ...(x.mem[k] || []).filter(y => y !== v)].slice(0, 5) } }));
   const reset = () => { localStorage.removeItem(KEY); setS(SEED()); go('home'); toast('Demo reset'); };
   useEffect(() => {
     if (!pulse) return; let i = 0;
     const id = setInterval(() => {
       const [icon, text] = PULSE[i++ % PULSE.length]; log(icon, text);
-      setS(x => ({ ...x, stats: { meals: x.stats.meals + 6, scrapKg: x.stats.scrapKg + 3, jobs: x.stats.jobs + 1, items: x.stats.items + (i % 3 === 0 ? 1 : 0) } }));
+      setS(x => ({ ...x, stats: { ...x.stats, meals: x.stats.meals + 6, scrapKg: x.stats.scrapKg + 3, jobs: x.stats.jobs + 1, items: x.stats.items + (i % 3 === 0 ? 1 : 0), saved: x.stats.saved + 120 } }));
     }, 1800);
     return () => clearInterval(id);
   }, [pulse]);
   const t = T[s.lang];
   const Page = PAGES[route];
-  const ctx = { s, set, t, user, wallet, spend, earn, toast, log, setLogin, reset, pulse, setPulse };
+  const ctx = { s, set, t, user, wallet, spend, earn, toast, log, setLogin, reset, pulse, setPulse, showPass, remember, go };
   return (
     <Ctx.Provider value={ctx}>
       <div className={'shell' + (s.collapsed ? ' col' : '')}>
         <Sidebar route={route} go={go} />
         <main>
-          <Topbar route={route} />
+          <Topbar route={route} go={go} />
           <div key={route} className="enter"><Page go={go} /></div>
           <footer className="muted small">{t.sample}. Profiles, rates and counts are fictional. Data stays in this browser.</footer>
         </main>
       </div>
       {login && <LoginModal />}
+      {pass && <Drawer title={pass.title} onClose={() => showPass(null)}>
+        <OtpPass code={pass.code} label={pass.label} sub={pass.sub} />
+        <div className="receipt">{(pass.rows || []).map(([k, v]) => <div key={k} className="between"><span className="muted">{k}</span><span className="num">{v}</span></div>)}</div>
+        {pass.note && <p className="muted small">{pass.note}</p>}
+        <div className="between small muted"><span>Issued {new Date().toLocaleString('en-IN')}</span><span>Mahakaushal.io</span></div>
+        <button className="btn primary full" onClick={() => showPass(null)}>Done</button>
+      </Drawer>}
+      <Sahayak />
       <div className="toasts">{toasts.map(x => <div key={x.id} className={'toast ' + x.tone}>{x.tone === 'err' ? <X size={16} strokeWidth={1.5} /> : <CheckCircle2 size={16} strokeWidth={1.5} />} {x.msg}</div>)}</div>
     </Ctx.Provider>
   );
