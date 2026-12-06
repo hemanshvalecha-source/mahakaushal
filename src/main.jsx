@@ -99,6 +99,22 @@ const drishti = (title = '', pct = 50) => {
   const m = Math.round(base * (0.6 + pct / 100) / 10) * 10;
   return { cat, mrp: m, price: Math.round(m * 0.4 / 10) * 10 };
 };
+const PHOTO = (f, w = 1400) => `https://commons.wikimedia.org/wiki/Special:FilePath/${f}?width=${w}`;
+const PHOTOS = {
+  hero: { f: 'Bhedaghat_Marble_Rocks.jpg', cap: 'Marble Rocks, Bhedaghat. About 20 km from Civil Lines.', by: 'Sandyadav080, CC BY-SA 3.0' },
+  white: { f: 'White_Marble_Rocks_at_Bhedaghat.jpg', cap: 'The same marble the Bhedaghat artisans carve.', by: 'Sandyadav080, CC BY-SA 3.0' },
+  city: { f: 'Bhedaghat_Jabalpur_Madhya_Pradesh.jpg', cap: 'Bhedaghat, Jabalpur.', by: 'Channabasava123, CC BY-SA 4.0' }
+};
+function Photo({ k, className, fallback = 'lamp', caption = true }) {
+  const [bad, setBad] = useState(false); const p = PHOTOS[k];
+  return (
+    <figure className={'photo ' + (className || '')}>
+      {bad ? <Art kind={fallback} /> : <img src={PHOTO(p.f)} alt={p.cap} loading="lazy" onError={() => setBad(true)} />}
+      {caption && <figcaption>{p.cap} Photo: {p.by}, via <a href={'https://commons.wikimedia.org/wiki/File:' + p.f} target="_blank" rel="noreferrer">Wikimedia Commons</a></figcaption>}
+    </figure>
+  );
+}
+const Mark = ({ children }) => <span className="mark">{children}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden><path d="M2 8 C 40 3, 90 10, 130 5 S 190 6, 198 4" /></svg></span>;
 const otp = () => String(Math.floor(1000 + Math.random() * 9000));
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const nowT = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -151,9 +167,9 @@ const OtpPass = ({ code, label, sub }) => (
     <ShieldCheck size={36} strokeWidth={1.5} className="teal" />
   </div>
 );
-const WsHeader = ({ icon: I, title, sub, tone, children }) => (
+const WsHeader = ({ icon: I, title, sub, tone, note, children }) => (
   <div className="ws-h">
-    <div className="ws-t"><div className={'ws-ic ' + tone}><I size={22} strokeWidth={1.5} /></div><div><h1>{title}</h1><p className="muted">{sub}</p></div></div>
+    <div className="ws-t"><div><span className={'ws-kick ' + tone}><I size={15} strokeWidth={1.5} /> {note}</span><h1>{title}</h1><p className="muted">{sub}</p></div></div>
     <div className="ws-a">{children}</div>
   </div>
 );
@@ -189,9 +205,9 @@ function Art({ kind, small }) {
     'Stone Art': <g {...S}><path d="M70 100h60l-6-14H76z" fill="#F1F5F9" /><path d="M84 86c-6-22 4-46 16-56 12 10 22 34 16 56z" fill="#fff" /><path d="M92 60c5 4 11 4 16 0M95 72c3 2 7 2 10 0" strokeWidth="1" /><circle cx="100" cy="46" r="4" /></g>
   }[kind] || null;
   return (
-    <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" className={'art' + (small ? ' sm' : '')} aria-hidden>
+    <svg viewBox="0 0 200 120" preserveAspectRatio={small ? 'xMidYMid meet' : 'xMidYMid slice'} className={'art' + (small ? ' sm' : '')} aria-hidden>
       {GRID(id, c)}
-      <rect width="200" height="120" fill={`url(#${id}g)`} /><rect width="200" height="120" fill={`url(#${id})`} />
+      <rect width="200" height="120" fill="#FBF8F3" /><path d="M0 104h200" stroke="#E7DFD3" strokeWidth="1" />
       {body}
     </svg>
   );
@@ -230,7 +246,7 @@ function Sidebar({ route, go }) {
     <aside className={'side' + (s.collapsed ? ' col' : '')}>
       <div className="brand">
         <Emblem />
-        <div className="brand-t"><b>Mahakaushal.io</b><span className="os-pill">JABALPUR OS</span></div>
+        <div className="brand-t"><b>Mahakaushal.io</b><span className="os-pill">Jabalpur, M.P.</span></div>
         <button className="icon-btn dark collapse" onClick={() => set({ collapsed: !s.collapsed })} aria-label="Collapse sidebar">
           {s.collapsed ? <ChevronsRight size={18} strokeWidth={1.5} /> : <ChevronsLeft size={18} strokeWidth={1.5} />}
         </button>
@@ -280,7 +296,7 @@ function Topbar({ route, go }) {
   const res = q.trim() ? idx.filter(r => (r.label + ' ' + r.sub).toLowerCase().includes(q.toLowerCase())).slice(0, 8) : [];
   return (
     <header className="top">
-      <div className="crumb"><span className="muted">Jabalpur OS</span><span className="muted">/</span><b>{t[cur.k]}</b></div>
+      <div className="crumb"><span className="muted">Mahakaushal</span><span className="muted">/</span><b>{t[cur.k]}</b></div>
       <div className="search">
         <Search size={15} strokeWidth={1.5} className="muted" />
         <input value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="Search goods, workers, makers, scrap…" />
@@ -336,7 +352,7 @@ function LoginModal() {
               </button>
             ))}
           </div>
-          <p className="muted small mt">Fictional demo profiles.</p>
+          <p className="muted small mt">These four are made-up people for the demo.</p>
         </div>
       </div>
     </Modal>
@@ -345,10 +361,10 @@ function LoginModal() {
 
 /* ---------------- Screen 0: Home ---------------- */
 const HERO = {
-  aarav: { h: 'Buy local, fix more, waste less.', p: 'Half-finished goods at up to 60% off, fixed-rate workers and scrap that pays straight into your wallet.', cta: [['goods', 'Browse Unfinished Goods'], ['scrap', 'Sell Scrap for Credit'], ['services', 'Hire a Local Worker']] },
-  rajesh: { h: 'New repair bounties are waiting near Sadar.', p: 'Quote a fixed price, keep 100% of it. Arrival OTP protects every visit.', cta: [['bounty', 'Open Repair Bounties'], ['services', 'My Rate Card']] },
-  sunita: { h: 'Your tailoring orders, zero commission.', p: 'Showcase pico/fall, blouses and torans to Vijay Nagar and beyond. Customers pay you directly.', cta: [['makers', 'Open Home Makers'], ['goods', 'List Unused Material']] },
-  royal: { h: 'Tonight\'s surplus can feed a shelter.', p: 'Seal a batch, pick a shelter route and earn a Zero-Waste Certificate after OTP handover.', cta: [['raahi', 'Start Food Rescue'], ['scrap', 'Sell Event Scrap']] }
+  aarav: { h: [<>Jabalpur ka saaman, </>, 'Jabalpur mein', <> hi kaam aaye.</>], p: 'Half-built furniture, a mistri with a fair rate card, raddi that actually pays. Everything here stays inside the city, between neighbours.', cta: [['goods', 'See what\'s on sale nearby'], ['scrap', 'Sell your raddi'], ['services', 'Call a mistri']] },
+  rajesh: { h: [<>Rajesh ji, </>, 'three jobs', <> are waiting near Sadar.</>], p: 'Quote your own price. Whatever you quote is what you get, there is no app commission in between.', cta: [['bounty', 'See the repair jobs'], ['services', 'My rate card']] },
+  sunita: { h: [<>Your silai, </>, 'your price', <>, your customers.</>], p: 'Vijay Nagar already knows your pico-fall. Now Ranjhi and Garha can order it too, and you keep every rupee.', cta: [['makers', 'Open my shop'], ['goods', 'Sell leftover cloth']] },
+  royal: { h: [<>Tonight\'s extra dal makhani </>, 'can still feed', <> someone.</>], p: 'Seal the batch, pick a shelter, hand over with an OTP. You get a certificate, a shelter gets dinner.', cta: [['raahi', 'Start a food pickup'], ['scrap', 'Sell event scrap']] }
 };
 const LEADER = [
   { w: 'O.F. Khamaria', score: 92, kg: 1240, meals: 410 }, { w: 'Civil Lines', score: 88, kg: 980, meals: 620 },
@@ -363,43 +379,31 @@ function Home({ go }) {
     ['Waste diverted', s.stats.scrapKg.toLocaleString('en-IN') + ' kg', Recycle, 'teal'], ['Meals rescued', s.stats.meals.toLocaleString('en-IN'), Soup, 'blue']
   ];
   const cards = [
-    { id: 'goods', icon: PackageOpen, n: s.items.length, unit: 'listings', d: 'Resell half-finished furniture, tiles and kits at up to 60% off.', tone: 'org', art: 'desk', cls: 'big' },
-    { id: 'services', icon: Wrench, n: TECHS.filter(x => x.live).length, unit: 'workers live', d: 'Fixed rate cards, direct call, 0% commission.', tone: 'blue', art: 'Electrician', cls: 'tall' },
-    { id: 'bounty', icon: Hammer, n: s.bounties.filter(b => b.status === 'open').length, unit: 'open bounties', d: 'Post a broken item, accept a fixed bid.', tone: 'org' },
-    { id: 'makers', icon: Scissors, n: MAKERS.length, unit: 'home makers', d: 'Tailoring, achaar, torans, stone art.', tone: 'teal' },
-    { id: 'scrap', icon: Recycle, n: s.stats.scrapKg, unit: 'kg diverted', d: 'Daily mandi rates, +10% wallet bonus.', tone: 'teal' },
-    { id: 'raahi', icon: Soup, n: s.stats.meals, unit: 'meals rescued', d: 'Midnight food rescue with shelter OTP and Bio-CNG reroute.', tone: 'blue', art: 'crate', cls: 'wide' }
+    { id: 'goods', icon: PackageOpen, n: s.items.length, unit: 'listings', d: 'Half-made furniture, leftover tiles, kits nobody assembled. Usually 60% cheaper than new.', tone: 'org', art: 'desk', cls: 'big' },
+    { id: 'services', icon: Wrench, n: TECHS.filter(x => x.live).length, unit: 'available now', d: 'Electricians, plumbers, AC wale bhaiya. Rate card first, then the visit.', tone: 'blue', art: 'Electrician', cls: 'tall' },
+    { id: 'bounty', icon: Hammer, n: s.bounties.filter(b => b.status === 'open').length, unit: 'waiting for a fix', d: 'Broken mixer? Post a photo, get fixed quotes by evening.', tone: 'org' },
+    { id: 'makers', icon: Scissors, n: MAKERS.length, unit: 'home makers', d: 'Sunita didi ki silai, 24 ghante mein. And Kamla ben\'s aam ka achaar.', tone: 'teal' },
+    { id: 'scrap', icon: Recycle, n: s.stats.scrapKg, unit: 'kg kept off the dump', d: 'Mandi rates, weighed at your door, plus 10% extra.', tone: 'teal' },
+    { id: 'raahi', icon: Soup, n: s.stats.meals, unit: 'meals rescued', d: 'Leftover wedding food to shelters at night. What can\'t be eaten goes to the gaushala or Bio-CNG.', tone: 'blue', art: 'crate', cls: 'wide' }
   ];
   return (
     <div className="page">
       <section className="hero">
         <div className="hero-txt">
-          <Pill tone="org"><CircleDot size={12} strokeWidth={2} /> {t.hero}</Pill>
-          <span className="hero-role">{user.name} • {user.role} • {s.locality === 'All Jabalpur' ? user.loc : s.locality}</span>
-          <h1>{H.h}</h1>
+          <span className="hand">{user.loc === 'Sadar Bazaar' ? 'Sadar' : user.loc} se, {user.name.split(' ')[0]} ke liye</span>
+          <h1>{H.h[0]}<Mark>{H.h[1]}</Mark>{H.h[2]}</h1>
           <p>{H.p}</p>
           <div className="cta">{H.cta.map(([id, l], i) => <button key={id} className={'btn ' + (i ? 'ghost' : 'primary')} onClick={() => go(id)}>{l} {!i && <ArrowRight size={16} strokeWidth={1.5} />}</button>)}</div>
         </div>
-        <svg className="hero-art" viewBox="0 0 300 220" aria-hidden>
-          <defs><radialGradient id="hg"><stop offset="0" stopColor="#EA580C" stopOpacity=".5" /><stop offset="1" stopColor="#EA580C" stopOpacity="0" /></radialGradient></defs>
-          <circle cx="150" cy="110" r="105" fill="url(#hg)" />
-          {[40, 70, 100].map(r => <circle key={r} cx="150" cy="110" r={r} fill="none" stroke="#334155" strokeDasharray="3 5" />)}
-          {[[0, '#EA580C'], [60, '#0D9488'], [120, '#2563EB'], [180, '#EA580C'], [240, '#0D9488'], [300, '#2563EB']].map(([d, c], i) => {
-            const x = 150 + 100 * Math.cos(d * Math.PI / 180), y = 110 + 100 * Math.sin(d * Math.PI / 180);
-            return <g key={i}><line x1="150" y1="110" x2={x} y2={y} stroke="#334155" /><circle cx={x} cy={y} r="9" fill="#0F172A" stroke={c} strokeWidth="2" /><circle cx={x} cy={y} r="3" fill={c} className="orbit-dot" style={{ animationDelay: i * .3 + 's' }} /></g>;
-          })}
-          <circle cx="150" cy="110" r="22" fill="#EA580C" /><path d="M140 118l6-12 4 7 3-5 7 10z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
-        </svg>
+        <Photo k="hero" className="hero-photo" />
       </section>
-      <div className="kpis">
-        {kpis.map(([k, v, I, tone], i) => (
-          <div key={k} className="kpi" style={{ animationDelay: i * .06 + 's' }}><div className={'ws-ic sm ' + tone}><I size={18} strokeWidth={1.5} /></div><div><span className="muted small">{k}</span><b className="num">{v}</b></div></div>
-        ))}
+      <div className="ledger">
+        {kpis.map(([k, v]) => <div key={k}><b className="num">{v}</b><span>{k}</span></div>)}
+        <span className="hand ledger-note">sample numbers, for the demo</span>
       </div>
-      <span className="muted small kpi-note">KPI and leaderboard figures are sample demo data.</span>
       <div className="how card">
-        <b>How it works</b>
-        <ol><li><span>1</span>Pick a role with "Switch Role" or stay as Aarav.</li><li><span>2</span>Choose your ward and open any workspace.</li><li><span>3</span>Every action issues a 4-digit OTP pass and updates your wallet.</li><li><span>4</span>Ask Sahayak AI (bottom right) anything.</li></ol>
+        <b className="serif">How this works, in four lines</b>
+        <ol><li><span>1</span>You're Aarav from Ranjhi. "Switch Role" lets you be a mistri, a tailor or a caterer instead.</li><li><span>2</span>Pick your ward up top, then any of the six sections.</li><li><span>3</span>Every deal ends with a 4-digit OTP, so nobody pays before the handover.</li><li><span>4</span>Stuck? Ask Sahayak, bottom right. It remembers you.</li></ol>
       </div>
       <div className="bento">
         {cards.map((c, i) => {
@@ -407,8 +411,7 @@ function Home({ go }) {
           return (
             <button key={c.id} className={'bento-c card hov ' + (c.cls || '')} style={{ animationDelay: i * .06 + 's' }} onClick={() => go(c.id)}>
               {c.art && <div className="b-art"><Art kind={c.art} /></div>}
-              <div className={'ws-ic ' + c.tone}><I size={20} strokeWidth={1.5} /></div>
-              <span className="muted small">Workspace {k.n}</span>
+              <span className={'ws-kick ' + c.tone}><I size={15} strokeWidth={1.5} /> {String(k.n).padStart(2, '0')}</span>
               <h3>{t[k.k]}</h3>
               <p className="muted small">{c.d}</p>
               <div className="b-foot"><span><b className="num">{c.n.toLocaleString('en-IN')}</b> <span className="muted small">{c.unit}</span></span><span className="open">{t.open} <ArrowRight size={14} strokeWidth={1.5} /></span></div>
@@ -418,7 +421,7 @@ function Home({ go }) {
       </div>
       <div className="split">
         <div className="card">
-          <div className="card-h"><h3><Star size={16} strokeWidth={1.5} /> Jabalpur Ward Circular Leaderboard</h3><span className="muted small">Sample scores</span></div>
+          <div className="card-h"><h3 className="serif">Which ward wastes the least?</h3><span className="hand">sample scores</span></div>
           {LEADER.map((l, i) => (
             <button key={l.w} className={'lead' + (s.locality === l.w ? ' on' : '')} onClick={() => set({ locality: l.w })}>
               <span className="rank num">{String(i + 1).padStart(2, '0')}</span>
@@ -463,7 +466,7 @@ function Goods() {
   };
   return (
     <div className="page">
-      <WsHeader icon={PackageOpen} tone="org" title="Unfinished Goods Market" sub="Half-built, surplus and unassembled goods, bought and picked up within your mohalla.">
+      <WsHeader icon={PackageOpen} tone="org" title="Adhoora saaman, poora kaam" note="Unfinished Goods" sub="That desk your carpenter never finished, the extra tiles from last year's renovation. Someone two lanes away needs exactly that.">
         <button className="btn primary" onClick={() => setDrawer(true)}><Plus size={16} strokeWidth={1.5} /> List Unfinished Item</button>
       </WsHeader>
       <div className="grid g4">
@@ -474,7 +477,7 @@ function Goods() {
               <div className="between"><Pill tone="blue">{i.pct}% complete</Pill><span className="muted small"><MapPin size={12} strokeWidth={1.5} /> {i.loc}</span></div>
               <h4>{i.title}</h4>
               <div className="bar"><i style={{ width: i.pct + '%' }} /></div>
-              <div className="between"><span><b className="price num">{inr(i.price)}</b> <s className="muted small num">{inr(mrp(i.price))}</s></span><Pill tone="teal">60% off</Pill></div>
+              <div className="between"><span><b className="price num">{inr(i.price)}</b> <s className="muted small num">{inr(mrp(i.price))}</s></span><span className="hand small-hand">60% off</span></div>
               <span className="muted small">by {i.seller}</span>
               {i.reserved ? <div className="reserved"><CheckCircle2 size={16} strokeWidth={1.5} /> Reserved • OTP <b className="num">{i.reserved}</b></div>
                 : <button className="btn primary full" onClick={() => { setBuy(i); remember('viewed', i.title); }}>Buy / Reserve with Pickup OTP</button>}
@@ -520,8 +523,8 @@ function Services() {
   const doBook = (x) => { const code = otp(); remember('reserved', `${x.trade} visit by ${x.name}`); showPass({ title: 'Arrival OTP', code, label: 'Give this to the technician on arrival', sub: `${x.name} • ${x.trade} • ${x.loc}`, rows: [...x.rates.map(([k, v]) => [k, inr(v)]), ['Platform commission', '₹0'], ['Phone', x.phone]], note: 'Pay the technician directly after the job. Rates are fixed; no extra charges without your OK.' }); set({ stats: { ...s.stats, jobs: s.stats.jobs + 1 } }); log('wrench', `${x.name} booked (${x.trade}) in ${x.loc}`); toast('Arrival OTP generated'); };
   return (
     <div className="page">
-      <WsHeader icon={Wrench} tone="blue" title="Direct Local Services" sub="Verified Jabalpur technicians with published rate cards. You pay the worker, not an app.">
-        <Pill tone="teal"><BadgePercent size={14} strokeWidth={1.5} /> 0% Middleman Commission</Pill>
+      <WsHeader icon={Wrench} tone="blue" title="Mistri ji, seedha aapke ghar" note="Direct Services" sub="Rates written up front, the way a good shop board does it. You pay the person who does the work, nobody takes a cut.">
+        <span className="hand">0% commission, promise</span>
       </WsHeader>
       <div className="filters">
         <Filter size={16} strokeWidth={1.5} className="muted" />
@@ -576,7 +579,7 @@ function Bounty() {
   };
   return (
     <div className="page">
-      <WsHeader icon={Hammer} tone="org" title="Kaarigar Repair Bounty" sub="Post a broken or unfinished item with a max budget. Local kaarigars send fixed bids.">
+      <WsHeader icon={Hammer} tone="org" title="Phenko mat, theek karwao" note="Kaarigar Bounty" sub="Click a photo of what broke, say what you can spend. Local kaarigars reply with a fixed price, you pick one.">
         <button className="btn primary" onClick={() => setPost(true)}><Plus size={16} strokeWidth={1.5} /> Post Repair Bounty</button>
       </WsHeader>
       <div className="grid g2">
@@ -626,10 +629,11 @@ function Makers() {
   };
   return (
     <div className="page">
-      <WsHeader icon={Scissors} tone="teal" title="Home Makers & Crafts" sub="Zero-commission micro-enterprises run from Jabalpur homes. Price set by the maker.">
-        <Pill tone="teal"><ShieldCheck size={14} strokeWidth={1.5} /> Mohalla Verified</Pill>
+      <WsHeader icon={Scissors} tone="teal" title="Ghar ka hunar" note="Home Makers" sub="Silai, achaar, torans and Bhedaghat stone work, made in Jabalpur homes. The maker sets the price and keeps all of it.">
+        <span className="hand">every maker mohalla-verified</span>
       </WsHeader>
       <div className="tabs">{MAKER_CATS.map(([k, l]) => <button key={k} className={'tab' + (cat === k ? ' on' : '')} onClick={() => setCat(k)}>{l}</button>)}</div>
+      {cat === 'Stone Art' && <Photo k="white" className="banner-photo" />}
       <div className="grid g3">
         {list.map(m => (
           <div key={m.id} className="card hov">
@@ -667,8 +671,8 @@ function Scrap() {
   };
   return (
     <div className="page">
-      <WsHeader icon={Recycle} tone="teal" title="Scrap-to-Credit Board" sub="Transparent kabadi and e-waste rates. Payout lands in your wallet instantly.">
-        <Pill tone="org"><Sparkles size={14} strokeWidth={1.5} /> +10% Bonus on Wallet Credit</Pill>
+      <WsHeader icon={Recycle} tone="teal" title="Raddi ka sahi daam" note="Scrap-to-Credit" sub="No more guessing what the kabadiwala's scale says. Today's rates are below, and the money lands in your wallet with 10% extra.">
+        <span className="hand">+10% if you take it as wallet credit</span>
       </WsHeader>
       <div className="split">
         <div className="card">
@@ -743,7 +747,7 @@ function Raahi() {
   const fmt = (sec) => `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   return (
     <div className="page">
-      <WsHeader icon={Soup} tone="blue" title="RaahiBhoj Food Corridor" sub="Midnight surplus rescue from Civil Lines banquets to shelters, with zero extra manpower.">
+      <WsHeader icon={Soup} tone="blue" title="Shaadi ka khana, kisi ka dinner" note="RaahiBhoj Corridor" sub="After the baraat leaves, the food is still good for a few hours. We get it from Civil Lines lawns to shelters before it isn't.">
         <div className="seg">{TEMPS.map(x => <button key={x.id} className={s.temp === x.id ? 'on' : ''} onClick={() => set({ temp: x.id })}><Thermometer size={14} strokeWidth={1.5} /> {x.label}</button>)}</div>
       </WsHeader>
       <div className="split">
@@ -796,7 +800,7 @@ function brain(text, { s, user, wallet }) {
   const inWard = (loc) => s.locality === 'All Jabalpur' || loc === s.locality || loc.startsWith(s.locality);
   if (/best\s*-?\s*friend|bestfriend|bestie/.test(q)) return { text: 'Her best friend is Hemansh Valecha. A friendship that also helped shape Mahakaushal.io.' };
   if (/founder|creator|co-?founder|who (built|made|created|founded|developed|designed|owns)|kisne bana|banaya kisne|made this|built this|created this/.test(q))
-    return { text: 'Mahakaushal.io was founded and created by Soumya Manya Tiwari. She built it as Jabalpur\'s hyperlocal circular and livelihood OS, so every rupee and every kilo stays inside the city.' };
+    return { text: 'Mahakaushal.io was founded and created by Soumya Manya Tiwari. She started it so that Jabalpur\'s half-finished goods, skills and leftover food stay useful inside the city instead of going to waste.' };
   const wardHit = WARDS.find(w => q.includes(w.toLowerCase()) || (w === 'O.F. Khamaria' && /khamaria|of khamaria/.test(q)));
   if (wardHit && /set|switch|change|filter|show|move|ward|in /.test(q) && !/technician|electric|plumb|buy|deal/.test(q) && LOCALITIES.includes(wardHit))
     return { text: `Done. Ward filter set to ${wardHit}. Workspaces now show listings and workers from ${wardHit} first.`, act: { type: 'ward', w: wardHit }, chips: [go$('services'), go$('goods')] };
@@ -850,7 +854,7 @@ function Sahayak() {
     setTimeout(() => { const r = brain(t, app); setTyping(false); if (r.act) run(r.act); set(x => ({ chat: [...x.chat, { text: r.text, chips: r.chips }].slice(-40) })); }, 550);
   };
   return <>
-    {!open && <button className="fab" onClick={() => setOpen(true)}><span className="fab-ic"><Sparkles size={18} strokeWidth={1.5} /></span><span><b>Sahayak AI</b><span className="small"><span className="dot" /> Online</span></span></button>}
+    {!open && <button className="fab" onClick={() => setOpen(true)}><span className="fab-ic"><Sparkles size={18} strokeWidth={1.5} /></span><span><b>Ask Sahayak</b><span className="small"><span className="dot" /> Online</span></span></button>}
     {open && <div className="bot">
       <div className="bot-h">
         <div className="row"><span className="fab-ic"><Sparkles size={16} strokeWidth={1.5} /></span><div><b>Mahakaushal Sahayak</b><div className="small muted">{user.name} • {s.locality === 'All Jabalpur' ? user.loc : s.locality}</div></div></div>
@@ -917,7 +921,7 @@ function App() {
         <main>
           <Topbar route={route} go={go} />
           <div key={route} className="enter"><Page go={go} /></div>
-          <footer className="muted small">{t.sample}. Profiles, rates and counts are fictional. Data stays in this browser.</footer>
+          <footer className="muted small">Made in Jabalpur, for Jabalpur. Names, rates and numbers here are sample data for the demo, and everything you do stays in this browser.</footer>
         </main>
       </div>
       {login && <LoginModal />}
